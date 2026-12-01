@@ -49,3 +49,20 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
+          upload: never
+          output: sarif-results
+      # swift build compiles the SwiftPM dependencies in .build/, so CodeQL reports their code too.
+      # paths-ignore has no effect on a compiled language, so drop those results before the upload.
+      # They belong to the upstream projects, not to this repo.
+      - name: Drop results in dependencies
+        run: |
+          for f in sarif-results/*.sarif; do
+            jq '.runs[].results |= map(select(
+                  (.locations[0].physicalLocation.artifactLocation.uri // "") | startswith(".build/") | not))' \
+              "$f" > "$f.tmp"
+            mv "$f.tmp" "$f"
+          done
+      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: sarif-results
+          category: /language:${{ matrix.language }}
