@@ -18,3 +18,12 @@ updates:
         patterns: ['*']
     commit-message:
       prefix: deps
+    # Package.swift caps these at the last releases whose manifests need at most Swift 5.10, so the
+    # package still resolves on Xcode 15.3 (docs/ARCHITECTURE.md). Remove a rule when the cap is raised.
+    ignore:
+      - dependency-name: github.com/apple/swift-crypto
+        versions: ['>= 4.0.0']
+      - dependency-name: github.com/apple/swift-certificates
+        versions: ['>= 1.16.0']
+      - dependency-name: github.com/apple/swift-asn1
+        versions: ['>= 1.5.0']
